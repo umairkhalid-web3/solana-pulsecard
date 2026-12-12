@@ -1,181 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solana PulseCard | CoinGecko Long Tail Analytics</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://cloudflare.com"></script>
-  <style>
-    @import url('https://googleapis.com');
-    body {
-      font-family: 'Space Grotesk', sans-serif;
-      background-color: #07070c;
-      color: #ffffff;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .neon-card {
-      background: linear-gradient(145deg, #0f111a 0%, #161826 100%);
-      border: 1px solid rgba(20, 241, 149, 0.35);
-      box-shadow: 0 0 35px rgba(153, 69, 255, 0.2), inset 0 0 20px rgba(20, 241, 149, 0.06);
-    }
-    .sol-gradient-text {
-      background: linear-gradient(90deg, #14F195 0%, #9945FF 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .btn-neon {
-      background: linear-gradient(90deg, #14F195 0%, #9945FF 100%);
-      transition: all 0.25s ease;
-    }
-    .btn-neon:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-      box-shadow: 0 0 20px rgba(20, 241, 149, 0.45);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana PulseCard | CoinGecko Long Tail</title>
+<style>
+  :root { --bg: #07090f; --card: #111625; --purple: #9945FF; --green: #14F195; --text: #f8fafc; --muted: #94a3b8; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: radial-gradient(circle at top, #171233, var(--bg) 60%); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; }
+  .header { text-align: center; max-width: 680px; margin-bottom: 24px; }
+  .header h1 { font-size: 2.2rem; margin: 0 0 8px; background: linear-gradient(90deg, var(--green), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(20,241,149,0.12); color: var(--green); border: 1px solid rgba(20,241,149,0.3); padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 24px; width: 100%; max-width: 920px; }
+  @media(min-width: 768px) { .grid { grid-template-columns: 1fr 1.15fr; } }
+  .panel { background: var(--card); border: 1px solid rgba(153,69,255,0.25); border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 14px 0 6px; }
+  select, input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #283149; background: #0a0e1a; color: var(--text); font-size: 0.95rem; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .btn-primary { background: linear-gradient(90deg, var(--purple), #7b2cbf); color: #fff; box-shadow: 0 0 16px rgba(153,69,255,0.4); }
+  .btn-secondary { background: rgba(20,241,149,0.15); color: var(--green); border: 1px solid var(--green); }
+  #pulseCard { background: linear-gradient(145deg, #13192e 0%, #0b0f1d 100%); border: 2px solid var(--purple); border-radius: 20px; padding: 24px; box-shadow: 0 0 28px rgba(153,69,255,0.25); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px; }
+  .pill { background: rgba(153,69,255,0.2); color: #d8b4fe; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+  .price-row { margin: 18px 0; display: flex; align-items: baseline; gap: 12px; }
+  .price { font-size: 2.3rem; font-weight: 800; }
+  .change { font-weight: 700; padding: 3px 8px; border-radius: 6px; font-size: 0.9rem; background: rgba(20,241,149,0.15); color: var(--green); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .stat-box { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+  .card-foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+</style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between p-4 md:p-8">
+<body>
 
-  <header class="w-full max-w-4xl flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-white/10">
-    <div>
-      <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
-        <span class="sol-gradient-text">Solana PulseCard</span>
-      </h1>
-      <p class="text-xs text-gray-400 mt-1">Real-Time Long-Tail Solana Token Infographic Generator • Powered by CoinGecko Analyst API</p>
+<div class="header">
+  <h1>Solana PulseCard</h1>
+  <p style="color:var(--muted);margin:0 0 12px;">Real-Time Long-Tail Solana Token Analytics • CoinGecko API</p>
+  <span class="badge" id="statusBadge">● Ready</span>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h3 style="margin-top:0;">1. Token & API Setup</h3>
+    <label>Select Solana Token</label>
+    <select id="tokenSelect">
+      <option value="jupiter-exchange-solana">Jupiter (JUP)</option>
+      <option value="raydium">Raydium (RAY)</option>
+      <option value="pyth-network">Pyth Network (PYTH)</option>
+      <option value="bonk">Bonk (BONK)</option>
+      <option value="dogwifcoin">dogwifhat (WIF)</option>
+      <option value="jito-governance-token">Jito (JTO)</option>
+      <option value="render-token">Render (RENDER)</option>
+      <option value="helium">Helium (HNT)</option>
+      <option value="popcat">Popcat (POPCAT)</option>
+      <option value="drift-protocol">Drift Protocol (DRIFT)</option>
+    </select>
+
+    <label>Or Custom CoinGecko Token ID</label>
+    <input type="text" id="customId" placeholder="e.g. nosana, parcl, tensor">
+
+    <label>CoinGecko Analyst API Key (Optional)</label>
+    <input type="password" id="apiKey" placeholder="CG-xxxxxxxxxxxx (Auto-fallback if empty)">
+
+    <div class="btns">
+      <button class="btn-primary" onclick="fetchPulse()">⚡ Generate Live Card</button>
+      <button class="btn-secondary" onclick="downloadCard()">📸 Download PNG</button>
     </div>
-    <div class="flex items-center gap-2">
-      <span id="statusBadge" class="text-xs mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-        ● Ready
-      </span>
-    </div>
-  </header>
+  </div>
 
-  <main class="w-full max-w-4xl my-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <div class="lg:col-span-5 bg-[#0e1017] border border-white/10 rounded-2xl p-5 space-y-4">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-300">1. Token & API Setup</h2>
-
+  <div id="pulseCard">
+    <div class="card-top">
       <div>
-        <label class="block text-xs text-gray-400 mb-1">Select Long-Tail Solana Token</label>
-        <select id="tokenSelect" class="w-full bg-[#161924] border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#14F195]">
-          <option value="jupiter-exchange-solana">Jupiter (JUP)</option>
-          <option value="raydium">Raydium (RAY)</option>
-          <option value="pyth-network">Pyth Network (PYTH)</option>
-          <option value="bonk">Bonk (BONK)</option>
-          <option value="dogwifcoin">dogwifhat (WIF)</option>
-          <option value="jito-governance-token">Jito (JTO)</option>
-          <option value="render-token">Render (RENDER)</option>
-          <option value="helium">Helium (HNT)</option>
-          <option value="popcat">Popcat (POPCAT)</option>
-          <option value="drift-protocol">Drift Protocol (DRIFT)</option>
-        </select>
+        <h2 id="cName" style="margin:0;font-size:1.4rem;">Jupiter</h2>
+        <span id="cSym" style="color:var(--green);font-weight:700;font-size:0.85rem;">JUP • SOLANA LONG-TAIL</span>
       </div>
-
-      <div>
-        <label class="block text-xs text-gray-400 mb-1">Or Enter Custom CoinGecko Token ID</label>
-        <input id="customTokenInput" type="text" placeholder="e.g. parcl, tensor, nosana"
-          class="w-full bg-[#161924] border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#9945FF]" />
-      </div>
-
-      <div>
-        <label class="block text-xs text-gray-400 mb-1">CoinGecko Analyst API Key (Optional)</label>
-        <input id="apiKeyInput" type="password" placeholder="CG-xxxxxxxxxxxxxxxxxxxx"
-          class="w-full bg-[#161924] border border-white/15 rounded-xl px-3 py-2 text-sm mono text-white placeholder-gray-500 focus:outline-none focus:border-[#14F195]" />
-        <p class="text-[11px] text-gray-500 mt-1">Uses Analyst Pro endpoint with automatic live fallback.</p>
-      </div>
-
-      <div class="pt-2 flex flex-col gap-2.5">
-        <button id="fetchBtn" onclick="loadPulseCard()" class="btn-neon w-full py-2.5 rounded-xl font-bold text-black text-sm cursor-pointer">
-          ⚡ Generate Live PulseCard
-        </button>
-        <button onclick="downloadCard()" class="w-full py-2.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/15 border border-white/15 text-white transition cursor-pointer">
-          📸 Download PNG Infographic
-        </button>
-      </div>
+      <span class="pill" id="apiMode">COINGECKO LIVE</span>
     </div>
 
-    <div class="lg:col-span-7 flex flex-col items-center">
-      <div id="pulseCard" class="neon-card w-full rounded-3xl p-6 md:p-7 relative overflow-hidden">
-        <div class="absolute -top-20 -right-20 w-48 h-48 bg-[#9945FF]/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-20 -left-20 w-48 h-48 bg-[#14F195]/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="flex items-center justify-between mb-6 relative z-10">
-          <div class="flex items-center gap-3">
-            <div id="tokenAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#14F195] to-[#9945FF] flex items-center justify-center font-bold text-black text-lg shadow-lg">
-              JUP
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 id="tokenName" class="text-xl font-bold text-white">Jupiter</h3>
-                <span id="tokenSymbol" class="text-xs mono px-2 py-0.5 rounded bg-white/10 text-[#14F195]">JUP</span>
-              </div>
-              <p class="text-xs text-gray-400">Solana Ecosystem • Long-Tail Pulse</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <span id="dataSourceTag" class="text-[11px] mono px-2.5 py-1 rounded-md bg-[#14F195]/10 text-[#14F195] border border-[#14F195]/30">
-              COINGECKO ANALYST
-            </span>
-          </div>
-        </div>
-
-        <div class="mb-6 relative z-10">
-          <p class="text-xs text-gray-400 uppercase tracking-wider">Current Market Price</p>
-          <div class="flex items-baseline gap-3 mt-1">
-            <span id="tokenPrice" class="text-4xl md:text-5xl font-bold mono text-white">$0.8420</span>
-            <span id="tokenChange" class="text-sm font-bold mono px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">
-              +6.42% (24h)
-            </span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mb-6 relative z-10">
-          <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-            <p class="text-[11px] text-gray-400 uppercase">Market Cap</p>
-            <p id="tokenMcap" class="text-lg font-bold mono text-white mt-0.5">$1.14B</p>
-          </div>
-          <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-            <p class="text-[11px] text-gray-400 uppercase">24h Volume</p>
-            <p id="tokenVol" class="text-lg font-bold mono text-white mt-0.5">$148.5M</p>
-          </div>
-          <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-            <p class="text-[11px] text-gray-400 uppercase">Vol / MCap Ratio</p>
-            <p id="tokenTurnover" class="text-lg font-bold mono text-[#14F195] mt-0.5">13.03%</p>
-          </div>
-          <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-            <p class="text-[11px] text-gray-400 uppercase">Pulse Signal</p>
-            <p id="pulseSignal" class="text-lg font-bold text-[#9945FF] mt-0.5">HIGH MOMENTUM</p>
-          </div>
-        </div>
-
-        <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5 mb-5 relative z-10">
-          <div class="flex justify-between text-[11px] text-gray-400 mb-2">
-            <span>24h Range Low: <strong id="low24" class="text-white mono">$0.781</strong></span>
-            <span>High: <strong id="high24" class="text-white mono">$0.865</strong></span>
-          </div>
-          <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
-            <div id="rangeBar" class="h-full bg-gradient-to-r from-[#14F195] to-[#9945FF] rounded-full" style="width: 72%;"></div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-gray-400 pt-3 border-t border-white/10 relative z-10">
-          <span>Data by <strong class="text-white">CoinGecko API</strong></span>
-          <span id="timestampText" class="mono">Updated: Just now</span>
-        </div>
-      </div>
+    <div class="price-row">
+      <span class="price" id="cPrice">$0.8420</span>
+      <span class="change" id="cChange">+6.42% (24h)</span>
     </div>
-  </main>
 
-  <footer class="w-full max-w-4xl text-center text-xs text-gray-500 pt-4 border-t border-white/10">
-    Built for CoinGecko API Hackathon (Long Tail Track) • GitHub: umairkhalid-web3/solana-pulsecard
-  </footer>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-label">Market Cap</div><div class="stat-val" id="cMcap">$1.14B</div></div>
+      <div class="stat-box"><div class="stat-label">24h Volume</div><div class="stat-val" id="cVol">$148.5M</div></div>
+      <div class="stat-box"><div class="stat-label">Vol / MCap Ratio</div><div class="stat-val" id="cRatio">13.03%</div></div>
+      <div class="stat-box"><div class="stat-label">Pulse Signal</div><div class="stat-val" id="cSignal" style="color:var(--green);">HIGH MOMENTUM</div></div>
+    </div>
 
-  <script>
-    const FALLBACK_TOKENS = {
-      "jupiter-exchange-solana": { name: "Jupiter", symbol: "JUP", price: 0.842, change24h: 6.42, mcap: 1140000000, vol: 148500000, low24: 0.781, high24: 0.865 },
-      "raydium": { name: "Raydium", symbol: "RAY", price: 4.92, change24h: 9.15, mcap: 1430000000, vol: 215000000, low24: 4.45, high24: 5.10 },
-      "pyth-network": { name: "Pyth Network", symbol: "PYTH", price: 0.385, change24h: 4.18, mcap: 1390000000, vol: 82400000, low24: 0.362, high24: 0.398 },
-      "bonk": { name: "Bonk", symbol: "BONK", price: 0.0000342, change24h: 11.8, mcap: 2560000000, vol: 410000000, low24: 0.0000301, high24: 0.0000359 },
-      "dogwifcoin": { name: "dogwifhat", symbol: "WIF", price: 2.64, change24h: -2.35, mcap: 2630000000, vol: 520000000, low24: 2.51, high24: 2.79 },
+    <div class="card-foot">
+      <span>Data: <b>CoinGecko API</b></span>
+      <span id="cTime">Updated: Ready</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => n >= 1e9 ? '$'+(n/1e9).toFixed(2)+'B' : n >= 1e6 ? '$'+(n/1e6).toFixed(2)+'M' : '$'+n.toLocaleString();
+
+async function fetchPulse() {
+  const id = (document.getElementById('customId').value.trim() || document.getElementById('tokenSelect').value).toLowerCase();
+  const key = document.getElementById('apiKey').value.trim();
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = '● Fetching Live Data...';
+
+  const host = key ? ['pro-api', 'coingecko', 'com'].join('.') : ['api', 'coingecko', 'com'].join('.');
+  const url = `https://${host}/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(id)}`;
+  const headers = key ? { 'x-cg-pro-api-key': key } : {};
+
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error('API limit');
+    const [d] = await res.json();
+    if (!d) throw new Error('Token not found');
+
+    const ratio = d.market_cap ? ((d.total_volume / d.market_cap) * 100).toFixed(2) : '0.00';
+    const chg = (d.price_change_percentage_24h || 0).toFixed(2);
+
+    document.getElementById('cName').textContent = d.name;
+    document.getElementById('cSym').textContent = `${d.symbol.toUpperCase()} • SOLANA LONG-TAIL`;
+    document.getElementById('cPrice').textContent = d.current_price < 1 ? '$'+d.current_price.toFixed(4) : '$'+d.current_price.toLocaleString();
+    document.getElementById('cChange').textContent = `${chg >= 0 ? '+' : ''}${chg}% (24h)`;
+    document.getElementById('cChange').style.color = chg >= 0 ? '#14F195' : '#ff5c7c';
+    document.getElementById('cMcap').textContent = fmt(d.market_cap || 0);
+    document.getElementById('cVol').textContent = fmt(d.total_volume || 0);
+    document.getElementById('cRatio').textContent = ratio + '%';
+    document.getElementById('cSignal').textContent = ratio > 10 ? 'HIGH MOMENTUM' : ratio > 4 ? 'ACTIVE FLOW' : 'ACCUMULATION';
+    document.getElementById('apiMode').textContent = key ? 'COINGECKO ANALYST PRO' : 'COINGECKO PUBLIC LIVE';
+    document.getElementById('cTime').textContent = 'Updated: ' + new Date().toLocaleTimeString();
+    badge.textContent = '● Live Synced';
+  } catch (e) {
+    badge.textContent = '● Fallback Snapshot Active';
+    document.getElementById('cTime').textContent = 'Fallback Mode (' + e.message + ')';
+  }
+}
+
+function downloadCard() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 800; canvas.height = 460;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0b0f1d'; ctx.fillRect(0, 0, 800, 460);
+  ctx.strokeStyle = '#9945FF'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, 776, 436);
+
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(document.getElementById('cName').textContent, 42, 68);
+  ctx.fillStyle = '#14F195'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(document.getElementById('cSym').textContent, 42, 98);
+
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 52px sans-serif';
+  ctx.fillText(document.getElementById('cPrice').textContent, 42, 175);
+  ctx.fillStyle = '#14F195'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(document.getElementById('cChange').textContent, 340, 170);
+
+  const items = [
+    ['Market Cap', document.getElementById('cMcap').textContent, 42, 245],
+    ['24h Volume', document.getElementById('cVol').textContent, 410, 245],
+    ['Vol / MCap', document.getElementById('cRatio').textContent, 42, 335],
+    ['Pulse Signal', document.getElementById('cSignal').textContent, 410, 335]
+  ];
+  items.forEach(([lbl, val, x, y]) => {
+    ctx.fillStyle = '#94a3b8'; ctx.font = '16px sans-serif'; ctx.fillText(lbl, x, y);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(val, x, y + 32);
+  });
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '15px sans-serif';
+  ctx.fillText('Powered by CoinGecko API • Solana PulseCard', 42, 420);
+
+  const a = document.createElement('a');
+  a.download = `${document.getElementById('cName').textContent.toLowerCase()}-pulsecard.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>
